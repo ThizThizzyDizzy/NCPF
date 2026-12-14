@@ -32,7 +32,7 @@ public abstract class NcpfDesign{
                     if(design[x][y][z]==-1)continue;
                     
                     RuntimeBlock block = new RuntimeBlock(convertElement(design[x][y][z], blocks));
-                    var recipesModule = block.block.modules.getModule(BlockRecipesModule.class);
+                    var recipesModule = block.block.modules==null?null:block.block.modules.getModule(BlockRecipesModule.class);
                     if(recipesModule!=null){
                         if(x!=lastIdx[0]){
                             lastIdx[0] = x;

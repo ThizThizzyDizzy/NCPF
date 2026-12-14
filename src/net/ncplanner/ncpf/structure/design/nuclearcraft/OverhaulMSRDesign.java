@@ -10,6 +10,7 @@ import net.ncplanner.ncpf.structure.design.NcpfDesign;
 public class OverhaulMSRDesign extends NcpfDesign{
     public int[] dimensions = new int[3];
     public int[][][] design;
+    public int[][][][] multipart;
     public int[][][] block_recipes;
     @Override
     public RuntimeDesign toRuntime(NcpfRoot ncpf){
@@ -18,6 +19,7 @@ public class OverhaulMSRDesign extends NcpfDesign{
         runtime.modules = modules;
         runtime.design = new RuntimeBlock[dimensions[0]][dimensions[1]][dimensions[2]];
         convertDesignArrays(design, block_recipes, config.blocks, runtime.design);
+        net.ncplanner.ncpf.runtime.MultipartData.read(multipart, runtime.design);
         return runtime;
     }
 }
