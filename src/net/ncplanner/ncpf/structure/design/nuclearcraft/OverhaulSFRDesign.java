@@ -9,6 +9,7 @@ import net.ncplanner.ncpf.structure.design.NcpfDesign;
 public class OverhaulSFRDesign extends NcpfDesign{
     public int[] dimensions = new int[3];
     public int[][][] design;
+    public int[][][][] multipart;
     public int[][][] block_recipes;
     public int coolant_recipe;
     @Override
@@ -17,6 +18,7 @@ public class OverhaulSFRDesign extends NcpfDesign{
         var config = ncpf.configuration.getConfiguration(OverhaulSFRConfiguration.class);
         runtime.modules = modules;
         convertDesignArrays(design, block_recipes, config.blocks, runtime.design);
+        net.ncplanner.ncpf.runtime.MultipartData.read(multipart, runtime.design);
         runtime.coolantRecipe = convertElement(coolant_recipe, config.coolant_recipes);
         return runtime;
     }

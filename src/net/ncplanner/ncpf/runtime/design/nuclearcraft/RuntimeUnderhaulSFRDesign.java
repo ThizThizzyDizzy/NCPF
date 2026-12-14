@@ -21,6 +21,7 @@ public class RuntimeUnderhaulSFRDesign extends RuntimeDesign{
         compiled.design = new int[compiled.dimensions[0]][compiled.dimensions[1]][compiled.dimensions[2]];
         compiled.block_recipes = convertDesignArrays(design, config.blocks, compiled.design);
         compiled.fuel = convertElement(fuel, config.fuels);
+        compiled.multipart = net.ncplanner.ncpf.runtime.MultipartData.write(design);
         return compiled;
     }
 }

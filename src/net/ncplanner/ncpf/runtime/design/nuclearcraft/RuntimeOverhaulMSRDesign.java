@@ -18,6 +18,7 @@ public class RuntimeOverhaulMSRDesign extends RuntimeDesign{
         compiled.dimensions = new int[]{design.length, design[0].length, design[0][0].length};
         compiled.design = new int[compiled.dimensions[0]][compiled.dimensions[1]][compiled.dimensions[2]];
         compiled.block_recipes = convertDesignArrays(design, config.blocks, compiled.design);
+        compiled.multipart = net.ncplanner.ncpf.runtime.MultipartData.write(design);
         return compiled;
     }
 }

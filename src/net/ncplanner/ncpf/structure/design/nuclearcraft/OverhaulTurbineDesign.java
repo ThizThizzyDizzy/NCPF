@@ -9,6 +9,7 @@ import net.ncplanner.ncpf.structure.design.NcpfDesign;
 public class OverhaulTurbineDesign extends NcpfDesign{
     public int[] dimensions = new int[3];
     public int[][][] design;
+    public int[][][][] multipart;
     public int recipe;
     @Override
     public RuntimeDesign toRuntime(NcpfRoot ncpf){
@@ -16,6 +17,7 @@ public class OverhaulTurbineDesign extends NcpfDesign{
         var config = ncpf.configuration.getConfiguration(OverhaulTurbineConfiguration.class);
         runtime.modules = modules;
         convertDesignArrays(design, null, config.blocks, runtime.design);
+        net.ncplanner.ncpf.runtime.MultipartData.read(multipart, runtime.design);
         runtime.recipe = convertElement(recipe, config.recipes);
         return runtime;
     }

@@ -132,6 +132,97 @@ The following core modules are used in NCPF:
 Defines a list of recipes contained by a block (used for overhaul SFR and MSR, and may be used for custom configurations)
 - **List** `recipes` (Optional; List of Elements)
 
+### Multipart Properties
+`ncpf:multipart`
+
+Declares ordered per-placement properties on a block element. Properties have no
+inherent spatial meaning: their count, names, and order are defined by that block.
+This does not describe multiple independently placed blocks inside a cell.
+
+- **List** `properties` (Required, nonempty), each containing:
+  - **String** `name` (Required, nonempty and unique within the block).
+  - **List** `values` (Required, nonempty), each containing a unique nonempty
+    **String** `name` and a primitive `value` to write to the game.
+  - **Object** `mapping` (Required), describing the game destination:
+    - `{"type":"blockstate","key":"property_name"}` writes a string,
+      boolean, or 32-bit integer blockstate value. No `index` is allowed.
+    - `{"type":"nbt_byte_array","key":"settings","index":0}` writes a
+      signed byte (-128 through 127) into a root-level NBT byte-array field.
+      All indices of that array must be covered, starting at zero with no gaps.
+
+Mappings must not write the same destination twice. Unknown mapping types are retained during serialization but cannot be
+resolved for placement. These are the only mapping types currently supported;
+there is no general NBT path, filter, or microblock mechanism.
+
+Example of a non-spatial block property:
+
+```json
+"ncpf:multipart": {
+  "properties": [
+    {
+      "name": "mode",
+      "values": [
+        {"name": "off", "value": "inactive"},
+        {"name": "on", "value": "active"}
+      ],
+      "mapping": {"type": "blockstate", "key": "mode"}
+    }
+  ]
+}
+```
+
+For NuclearCraft tubes, a configuration can instead declare six properties with
+four choices mapping to bytes 0, 1, 2, and 3 in the `settings` array. The property
+order is arbitrary; each mapping explicitly specifies its byte-array index.
+Directions are interpreted by the consuming application's tube support, not by NCPF.
+
+### Multipart Design Selections
+
+The four supported cuboidal design types (`nuclearcraft:underhaul_sfr`,
+`nuclearcraft:overhaul_sfr`, `nuclearcraft:overhaul_msr`, and
+`nuclearcraft:overhaul_turbine`) accept an optional **Array** `multipart`.
+
+It is a conditional 3D array of selection lists (a Java `int[][][][]`):
+
+1. Traverse the `design` array in X/Y/Z order.
+2. Include only blocks declaring `ncpf:multipart`.
+3. Omit rows without eligible blocks and planes without eligible rows, as with
+   conditional recipe arrays. No coordinates or padding are stored.
+4. Each remaining cell contains one choice index per declared property, in that
+   block's `properties` order. Different blocks may have different property counts.
+
+For a single eligible block with two properties selecting choices 1 and 0:
+
+```json
+"multipart": [[[[1, 0]]]]
+```
+
+`multipart` is required whenever the design contains eligible blocks. Every
+eligible placement must have an explicit entry; there are no default selections.
+Dimensions, property counts, and choice indices must match exactly; negative,
+fractional, string, and out-of-range indices are invalid. Runtime compilation
+emits complete entries when eligible blocks exist, and omits the field otherwise.
+
+`RuntimeBlock.multipart` holds the per-placement selection list and must be non-null
+for blocks declaring multipart properties. Runtime conversion and compilation copy selection arrays, independently
+of shared block definitions. `MultipartModule.remap` converts selections between
+definitions by property and choice names, rejecting missing properties or choices.
+Never transfer indices directly between differently ordered definitions.
+
+`RuntimeBlock.resolvePlacement()` returns a detached `block` or `legacy_block`
+element with the selected game values applied. Mapped fields override base values;
+unrelated blockstate and NBT fields remain intact. NBT byte arrays are emitted in
+SNBT form, for example `{settings:[B;0b,1b,3b]}`. Root compound members are merged
+while retaining nested SNBT values verbatim; the resolver is not a full SNBT parser
+or game-version validator. Non-concrete elements cannot resolve multipart placement.
+The returned element retains its modules, but its state and NBT are fully resolved.
+
+Game importers must invoke this resolver (or implement equivalent documented
+mapping behavior). This library change does not update any external game importer.
+Existing files without multipart properties keep their old behavior.
+Older consumers that do not implement this extension cannot reproduce these
+placements; multipart-bearing designs must not be downgraded by discarding state.
+
 # NCPF Structure
 **NCPF Version 1**
 
