@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "configuration": {},
+  "modules": {
+    "ncpf:machine_recipes": {
+      "machines": {
+        "minecraft:crafting": {
+          "recipes": [
+            {
+              "type": "recipe",
+              "name": "minecraft:stick",
+              "modules": {
+                "ncpf:recipe_processing": {
+                  "inputs": [{"type": "item_tag", "name": "#minecraft:planks", "amount": 2}],
+                  "outputs": [{"type": "item", "name": "minecraft:stick", "amount": 4}]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "addons": [
+    {
+      "configuration": {},
+      "modules": {
+        "ncpf:machine_recipes": {
+          "machines": {
+            "minecraft:crafting": {
+              "recipes": [
+                {
+                  "type": "legacy_recipe",
+                  "inputs": [
+                    {
+                      "type": "list",
+                      "elements": [
+                        {"type": "oredict", "oredict": "plankWood", "amount": 2},
+                        {"type": "legacy_item", "name": "minecraft:planks", "metadata": 0, "amount": 2}
+                      ]
+                    }
+                  ],
+                  "outputs": [{"type": "legacy_item", "name": "minecraft:stick", "amount": 4}]
+                }
+              ]
+            },
+            "example:press": {
+              "modules": {"plannerator:display_name": {"display_name": "Example Press"}},
+              "recipes": [
+                {
+                  "type": "legacy_recipe",
+                  "inputs": [{"type": "item", "name": "minecraft:iron_ingot", "amount": 1}],
+                  "outputs": [{"type": "item", "name": "example:iron_plate", "amount": 1}],
+                  "modules": {"ncpf:recipe_processing": {"time": 20, "power": 8}}
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}
