@@ -35,6 +35,10 @@ public class NcpfModules{
     public void putAll(NcpfModules source){
         modules.putAll(source.modules);
     }
+    public void setModule(NcpfModule module){
+        String key = module.getClass().getAnnotation(NcpfRegistered.class).value();
+        modules.put(key, module);
+    }
 
     public static class Adapter extends TypeAdapter<NcpfModules>{
         private static final Type MAP_TYPE = new TypeToken<Map<String, NcpfModule>>(){

@@ -150,7 +150,7 @@ An addon may introduce new machine IDs or append recipes to an existing ID.
 Consumers read root recipes first, then append addon recipes in addon order.
 Recipe entries are retained in list order, including repeated entries. Machine
 modules are combined by key, with later addons replacing earlier values for
-the same key.
+the same key. The Machine Includes module defines its own merge behavior.
 
 ```json
 {
@@ -176,6 +176,45 @@ the same key.
   }
 }
 ```
+
+### Machine Includes
+`ncpf:machine_includes`
+
+Use this module in a machine entry's `modules` object to reuse recipes
+declared on other machines. For example, this entry in the `machines` map
+uses all recipes from `minecraft:furnace` at half their original duration
+and a fixed power draw of 20 RF/t.
+
+```json
+{
+  "nuclearcraft:electric_furnace": {
+    "recipes": [],
+    "modules": {
+      "ncpf:machine_includes": {
+        "includes": [
+          {"machine": "minecraft:furnace", "time_multiplier": 0.5, "power": 20}
+        ]
+      }
+    }
+  }
+}
+```
+
+- **List** `includes` contains entries with a required **String** `machine`
+  (the source machine ID) and optional **Float** `time`, `time_multiplier`,
+  `power`, and `power_multiplier`.
+- `time` and `power` set the effective duration in ticks and power draw in
+  RF/t. Each absolute value takes precedence over its corresponding multiplier.
+  A multiplier applies only when the inherited value is present.
+
+Resolve includes after combining the root and addons. An addon can add a
+source machine ID to the end of the include list or replace an include for
+the same source ID at its original position. A machine's own recipes come
+first, followed by the effective recipes from each include in order. Chained
+includes apply overrides from the innermost include outward. Missing sources
+and links back to a machine already on the current inclusion path contribute
+no recipes. Include settings apply only to the imported recipes and are
+preserved separately from the recipe definitions.
 
 ### Recipe Processing
 `ncpf:recipe_processing`
