@@ -112,9 +112,11 @@ A collection of multiple allowed ingredients (ex. multiple oredicts) that may be
 - **List** `elements` (List of Element Definitions, i.e. elements containing only a type and no data)
 
 ### Legacy Recipe
-A recipe identified by its inputs and outputs, and NOT a unique identifier.
-- **Set** `elements` (Set of Element Definitions, i.e. elements containing only a type and no data)
-*All base elements in a legacy recipe, (i.e. including the children of list elements, but not the list elements themselves) must have:*
+A recipe identified by its inputs and outputs.
+- **Set** `inputs` (Ingredient stacks)
+- **Set** `outputs` (Product stacks)
+
+Each stack uses the fields of its element, with one additional field. For a `list` of alternatives, each child stack carries its own amount.
 - **Integer** `amount` (The quantity for input or output. For fluids, this is in mb)
 
 ### Recipe
@@ -131,6 +133,103 @@ The following core modules are used in NCPF:
 `ncpf:block_recipes`
 Defines a list of recipes contained by a block (used for overhaul SFR and MSR, and may be used for custom configurations)
 - **List** `recipes` (Optional; List of Elements)
+
+### Machine Recipes
+`ncpf:machine_recipes`
+
+Declares recipes in the root or addon `modules` object. The same catalog can
+describe machine processing and crafting across all design types.
+
+- **Object** `machines` maps namespaced machine IDs to machine entries. IDs
+  identify recipe categories, such as `minecraft:crafting`.
+- Each machine entry contains a **List** `recipes` of `recipe` and
+  `legacy_recipe` elements, and may contain an **Object** `modules` for
+  machine metadata.
+
+An addon may introduce new machine IDs or append recipes to an existing ID.
+Consumers read root recipes first, then append addon recipes in addon order.
+Recipe entries are retained in list order, including repeated entries. Machine
+modules are combined by key, with later addons replacing earlier values for
+the same key. The Machine Includes module defines its own merge behavior.
+
+```json
+{
+  "modules": {
+    "ncpf:machine_recipes": {
+      "machines": {
+        "minecraft:crafting": {
+          "recipes": [
+            {
+              "type": "recipe",
+              "name": "minecraft:stick",
+              "modules": {
+                "ncpf:recipe_processing": {
+                  "inputs": [{"type": "item_tag", "name": "#minecraft:planks", "amount": 2}],
+                  "outputs": [{"type": "item", "name": "minecraft:stick", "amount": 4}]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}
+```
+
+### Machine Includes
+`ncpf:machine_includes`
+
+Use this module in a machine entry's `modules` object to reuse recipes
+declared on other machines. For example, this entry in the `machines` map
+uses all recipes from `minecraft:furnace` at half their original duration
+and a fixed power draw of 20 RF/t.
+
+```json
+{
+  "nuclearcraft:electric_furnace": {
+    "recipes": [],
+    "modules": {
+      "ncpf:machine_includes": {
+        "includes": [
+          {"machine": "minecraft:furnace", "time_multiplier": 0.5, "power": 20}
+        ]
+      }
+    }
+  }
+}
+```
+
+- **List** `includes` contains entries with a required **String** `machine`
+  (the source machine ID) and optional **Float** `time`, `time_multiplier`,
+  `power`, and `power_multiplier`.
+- `time` and `power` set the effective duration in ticks and power draw in
+  RF/t. Each absolute value takes precedence over its corresponding multiplier.
+  A multiplier applies only when the inherited value is present.
+
+Resolve includes after combining the root and addons. An addon can add a
+source machine ID to the end of the include list or replace an include for
+the same source ID at its original position. A machine's own recipes come
+first, followed by the effective recipes from each include in order. Chained
+includes apply overrides from the innermost include outward. Missing sources
+and links back to a machine already on the current inclusion path contribute
+no recipes. Include settings apply only to the imported recipes and are
+preserved separately from the recipe definitions.
+
+### Recipe Processing
+`ncpf:recipe_processing`
+
+Optional data in a recipe element's `modules` object.
+
+- **Set** `inputs` and **Set** `outputs` (Optional inline stacks for a named
+  `recipe`, using the same stack format as `legacy_recipe`.)
+- **Float** `time` (Optional duration in game ticks. Use zero for instant crafting.)
+- **Float** `power` (Optional energy consumed per tick, in RF/t. Use zero for
+  unpowered recipes.)
+
+A `legacy_recipe` carries its inputs and outputs on the element itself and can
+use this module for time and power. A named recipe can be resolved by its ID
+when inline stacks are omitted.
 
 ### Multipart Properties
 `ncpf:multipart`
